@@ -27,7 +27,7 @@ export const DEFAULT_SEEDREAM_SIZE = "2K";
 export const DEFAULT_SEEDREAM_REFERENCE_PHOTO = "public/seed/fan/fan-before.jpg";
 
 export const SEEDREAM_EDIT_INSTRUCTION =
-  "Edit the attached source photograph of this exact room. Keep the same camera viewpoint, the same window position, and the same walls. Change only what the prompt explicitly asks to change.\nOutput one 3:2 landscape image.";
+  "Edit the attached source photograph of this exact room. Keep the same camera viewpoint and the same walls. The only window stays high on the RIGHT side of the 70-inch back wall. Never move it and do not add any opening. Change only what the prompt explicitly asks to change.\nOutput one 3:2 landscape image.";
 
 const MIME_BY_EXT: Record<string, string> = {
   ".jpg": "image/jpeg",

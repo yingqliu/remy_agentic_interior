@@ -281,25 +281,40 @@ const FAN_STRUCTURE_FACTS = [
 ];
 
 /**
+ * Stated in every scheme prompt, including finishes. Does not move the window
+ * or change the 短墙嵌缸 stub-wall layout.
+ */
+const FIXED_WINDOW =
+  "Fixed window: the only window stays high on the RIGHT side of the 70-inch back wall, in the same position as the source photograph and as 短墙嵌缸. Never move, resize, cover, block, or replace it. Do not add a window, door, skylight, or any other opening.";
+
+const TIGHT_ROOM =
+  "Tight real bathroom, dimensions in inches: the wall the camera faces is 70 inches wide. Do not invent extra floor area, a wider room, or a pulled-back showroom. Use a normal camera, not an exaggerated wide-angle lens. Match the tight sense of space of 短墙嵌缸.";
+
+/**
  * Layout facts for one scheme. These are hard constraints only when that
  * scheme is selected. None of them preset a television.
  */
 const SCHEME_GENERATION_CONSTRAINTS: Record<string, string[]> = {
   open: [
-    "方案一: tiled shower on the left of the back wall, a fixed glass panel separating the vanity zone, and a freestanding tub on the right. The vanity is a double sink about 48 inches wide by 20 inches deep. Do not add a stub wall or a tub-rim ledge.",
-    "Keep the existing window high on the right side of the back wall. This scheme is the reference position for that window: do not move, add, or resize it.",
+    "方案一: the back wall is 70 inches wide and the tub is a standard 60 inches, so a 10-inch leftover section sits on the LEFT of that wall. The window is on the right. Do not add a stub wall or a tub-rim ledge. Tiled shower on the left side of the room, a fixed glass panel separating the vanity zone, vanity a double sink about 48 inches wide by 20 inches deep. The 60-inch tub may lie along the back wall or turn perpendicular or diagonal if that fits the 70-inch wall. This scheme is the reference position for that window: do not move, add, or resize it.",
+    TIGHT_ROOM,
+    FIXED_WINDOW,
   ],
   wetroom: [
-    "方案一变体: freestanding tub against the left wall, shower on the right portion of the back wall, and a double vanity about 48 inches wide by 20 inches deep on the right. Do not add a stub wall or a tub-rim ledge.",
-    "Keep the existing window high on the right side of the back wall, in the same position as 方案一. Do not cover, block, or replace it.",
+    "方案一变体: the back wall is 70 inches wide and the tub is a standard 60 inches, so a 10-inch leftover section sits on the LEFT of that wall. The window is on the right, in the same position as 方案一 and 短墙嵌缸. Do not add a stub wall or a tub-rim ledge. Freestanding tub, shower on the right portion of the back wall without covering the window, vanity about 48 inches wide by 20 inches deep on the right. The tub may turn perpendicular or diagonal if that fits the 70-inch wall.",
+    TIGHT_ROOM,
+    FIXED_WINDOW,
   ],
   alcove: [
     "短墙嵌缸: the stub wall is on the LEFT. It is about 10 inches thick/wide, taken out of the 70-inch back wall, leaving exactly the 60-inch tub alcove. Place a standard 60-inch tub in that alcove.",
     "The shower head is on the left end wall of the tub, and the person stands in the tub to shower. Keep the 54-inch double vanity on the right wall. Do not move the window.",
+    FIXED_WINDOW,
   ],
   panel: [
-    "缸沿平台: do not add a stub wall. Place a standard 60-inch tub against the back wall, and fill the rest of the 70-inch back wall with a ledge whose top is level with the tub rim.",
-    "The person stands in the tub to shower. Keep the 54-inch double vanity on the right wall. Keep the existing window high on the right side of the back wall.",
+    "缸沿平台: do not add a stub wall and do not build a short wall. The platform is a raised ledge, not a wall. The back wall is 70 inches wide. Place a standard 60-inch tub along it and, on the RIGHT of the tub, a raised platform about 10 inches wide whose top is level with the tub rim. The tub plus that 10-inch platform fill the 70 inches exactly.",
+    "The person stands in the tub to shower. Keep the 54-inch double vanity on the right wall. The window stays high on the right side of the back wall.",
+    TIGHT_ROOM,
+    FIXED_WINDOW,
   ],
 };
 
@@ -381,7 +396,6 @@ const schemes: SchemeDTO[] = [
     name: "方案一变体",
     nameEn: "Scheme 1 variant",
     sortOrder: 1,
-    summary: "$$$ 嵌入式大电视为主要加项",
     summaryLines: ["浴缸旁：墙面嵌入式大电视（主要加项，坐在浴缸里可见）"],
     imageAlt: "方案一变体：独立浴缸在左侧贴墙，墙面嵌入式大电视在浴缸上方，约 48 英寸×20 英寸双台在右侧，淋浴在后墙右侧。只用现状后窗。",
     decorMode: "preset",
@@ -524,7 +538,7 @@ const schemes: SchemeDTO[] = [
     name: "缸沿平台",
     nameEn: "Rim platform",
     sortOrder: 3,
-    imageAlt: "缸沿平台：不加短墙，60 英寸缸贴后墙，右侧用与缸沿齐平的小平台填余长；站在浴缸里淋浴。右墙 54 英寸双台。只用现状后窗。",
+    imageAlt: "缸沿平台：不加短墙，也不砌一段墙。60 英寸缸贴后墙，右侧是约 10 英寸宽、与缸沿齐平的平台（平台不是墙），合起来正好 70 英寸。站在浴缸里淋浴。右墙 54 英寸双台。窗仍在后墙右侧。",
     decorMode: "preset",
     hotspots: [
       tile(44, 28),
@@ -616,7 +630,7 @@ export function buildFanProject(): ProjectDTO {
     ],
     principles: [
       { label: "怎么比", value: "先看现状和尺寸，再单独定淋浴加浴缸怎么摆（结构图不含新装饰，机位与现状照相同），最后看装饰。换结构时装饰选择会保留。" },
-      { label: "几种结构", value: "方案一：贴砖淋浴在后墙左侧，固定玻璃把洗手台区隔开，独立浴缸在右侧，台盆为约 48 英寸×20 英寸双台。方案一变体：浴缸改到左侧贴墙，右侧仍是约 48 英寸双台，并加墙面嵌入式大电视（主要加项）。短墙嵌缸：加一段短墙做成正好 60 英寸嵌缸淋浴，右墙 54 英寸双台保留。缸沿平台：不加短墙，用与缸沿齐平的小平台填余长，右墙 54 英寸双台保留。" },
+      { label: "几种结构", value: "方案一：贴砖淋浴在后墙左侧，固定玻璃把洗手台区隔开，独立浴缸在右侧，台盆为约 48 英寸×20 英寸双台。方案一变体：浴缸改到左侧贴墙，右侧仍是约 48 英寸双台，并加墙面嵌入式大电视（主要加项）。短墙嵌缸：加一段短墙做成正好 60 英寸嵌缸淋浴，右墙 54 英寸双台保留。缸沿平台：不加短墙，也不砌墙；60 英寸缸贴后墙，右侧用约 10 英寸宽、与缸沿齐平的平台（不是墙）填满 70 英寸，右墙 54 英寸双台保留。" },
       { label: "共同约束", value: "都不新开窗，只用现状后窗，位置和尺寸保持原样。都保留主要墙体和天花。方案一和方案一变体会拆现有玻璃门和预制盘，并把双台缩短为约 48 英寸×20 英寸双台；「短墙嵌缸」和「缸沿平台」都保留右墙长双台，人站在 60 英寸缸里淋浴。" },
     ],
     openItems: [

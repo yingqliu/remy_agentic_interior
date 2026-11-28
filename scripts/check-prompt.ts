@@ -67,6 +67,13 @@ for (const key of keys) {
   expect(!/must include a television|add a wall television|require a television/i.test(prompt), `${key} does not require a television`);
 }
 
+for (const key of keys) {
+  const prompt = promptFor(key);
+  expect(prompt.includes("Fixed window:"), `${key} states the fixed window`);
+  expect(prompt.includes("high on the RIGHT side of the 70-inch back wall"), `${key} keeps that window on the right`);
+  expect(prompt.includes("Do not add a window, door, skylight"), `${key} forbids new openings`);
+}
+
 const alcove = promptFor("alcove");
 expect(alcove.includes("stub wall is on the LEFT"), "alcove stub wall is on the left");
 expect(alcove.includes("about 10 inches thick/wide"), "alcove stub is about 10 inches");
@@ -74,12 +81,19 @@ expect(alcove.includes("leaving exactly the 60-inch tub alcove"), "alcove leaves
 
 const panel = promptFor("panel");
 expect(panel.includes("do not add a stub wall"), "panel has no stub wall");
-expect(panel.includes("level with the tub rim"), "panel fills the rest with a tub-rim ledge");
+expect(panel.includes("not a wall"), "panel platform is not a wall");
+expect(panel.includes("10 inches wide"), "panel platform is 10 inches");
+expect(panel.includes("level with the tub rim"), "panel ledge is at tub-rim height");
 expect(!panel.includes("stub wall is on the LEFT"), "panel prompt does not ask for the alcove stub wall");
 
 const open = promptFor("open");
+expect(open.includes("10-inch leftover section sits on the LEFT"), "方案一 leftover is on the left");
 expect(open.includes("reference position for that window"), "方案一 is the window reference");
 expect(!open.includes("stub wall is on the LEFT"), "方案一 does not ask for the alcove stub wall");
+
+const wetroom = promptFor("wetroom");
+expect(wetroom.includes("10-inch leftover section sits on the LEFT"), "方案一变体 leftover is on the left");
+expect(wetroom.includes("without covering the window"), "方案一变体 shower does not cover the window");
 
 const projectOnly = buildGenerationRequest(project).prompt;
 expect(!projectOnly.includes("Selected scheme:"), "project-level prompt does not pretend a scheme was selected");

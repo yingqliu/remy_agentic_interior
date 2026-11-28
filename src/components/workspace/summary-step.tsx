@@ -44,7 +44,7 @@ export function SummaryStep({
                 alt={t("conceptAlt")}
                 frames={summary.still.frames}
                 frame={summary.still.frame}
-                badge={summary.still.origin === "seedream" ? t("stillSeedream") : summary.still.origin === "sample" ? t("stillSample") : undefined}
+                badge={summary.still.origin === "sample" ? t("stillSample") : undefined}
               />
               <figcaption className="mt-1 text-xs text-muted">
                 {summary.structureUnsetImage && scheme == null
@@ -94,7 +94,7 @@ export function SummaryStep({
                     y={item.y}
                     frames={item.still.frames}
                     frame={item.still.frame}
-                    badge={item.still.origin === "seedream" ? t("stillSeedream") : item.still.origin === "sample" ? t("stillSample") : undefined}
+                    badge={item.still.origin === "sample" ? t("stillSample") : undefined}
                   />
                 ) : null}
                 <span>

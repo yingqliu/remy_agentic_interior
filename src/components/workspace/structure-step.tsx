@@ -60,7 +60,7 @@ export function StructureStep({
                       alt={still.alt}
                       frames={still.frames}
                       frame={still.frame}
-                      badge={still.origin === "seedream" ? t("stillSeedream") : still.origin === "sample" ? t("stillSample") : undefined}
+                      badge={still.origin === "sample" ? t("stillSample") : undefined}
                       onClick={() => onOpen(still)}
                     />
                     <p className="mt-1 text-xs leading-relaxed text-muted">

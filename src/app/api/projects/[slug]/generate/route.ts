@@ -6,7 +6,7 @@ import { generationFromRow, getProjectBySlug, recordGeneration } from "@/server/
 
 export const runtime = "nodejs";
 
-type GenerateBody = { action?: "run" | "regenerate"; scheme?: string };
+type GenerateBody = { action?: "run" | "regenerate"; scheme?: string; onlyMissing?: boolean };
 
 export async function POST(request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
@@ -45,14 +45,17 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     return NextResponse.json({ paywall: false, exitCode: outcome.exitCode, generations: saved });
   }
 
-  const fresh = project.schemes.filter((scheme) => (prior[scheme.key] ?? 0) === 0);
-  if (fresh.length === 0) return NextResponse.json({ paywall: true, generations: [] });
+  const named = body.scheme ? project.schemes.filter((scheme) => scheme.key === body.scheme) : null;
+  if (body.scheme && (!named || named.length === 0)) return NextResponse.json({ error: "scheme_not_found" }, { status: 404 });
+  const fresh = (named ?? project.schemes).filter((scheme) => body.onlyMissing || (prior[scheme.key] ?? 0) === 0);
+  if (!body.onlyMissing && fresh.length === 0) return NextResponse.json({ paywall: true, generations: [] });
   const outcome = await runSeedreamFanFlow({
     arkKey,
     project,
     sourcePhoto: project.room.beforeSrc,
     schemes: fresh,
     priorStructureAttempts: prior,
+    onlyMissing: body.onlyMissing === true,
     onEvent,
   });
   return NextResponse.json({ paywall: false, exitCode: outcome.exitCode, generations: saved });

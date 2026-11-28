@@ -345,6 +345,29 @@ async function main() {
     expect(geminiFlag.status === 1, "gemini flag exits");
     expect(geminiFlag.stderr.includes("Gemini was not called"), "gemini flag does not call Gemini");
 
+    const missingSlots: string[] = [];
+    const panelOnly = await runSeedreamFanFlow({
+      arkKey: "test-ark-key",
+      project,
+      sourcePhoto: "/seed/fan/fan-before.jpg",
+      schemes: [project.schemes.find((item) => item.key === "panel")!],
+      onlyMissing: true,
+      fileExists: (_schemeKey, fileBase) => fileBase === "structure" || fileBase === "mist",
+      readBytes: async () => goodPng,
+      generate: async (_key, request, options) => {
+        missingSlots.push(`${options?.outputBase}:${request.prompt.includes("Fixed window:")}:${request.prompt.includes("not a wall")}`);
+        return {
+          provider: "seedream",
+          status: "ready",
+          imageSrc: `/uploads/${options?.folder}/${options?.outputBase}.jpg`,
+          message: "ok",
+          prompt: request.prompt,
+        };
+      },
+    });
+    expect(panelOnly.exitCode === 0, "missing panel slots succeed");
+    expect(missingSlots.join("|") === "wood:true:true|ink:true:true", "only missing finishes run, with the fixed window and no short wall");
+
     console.log("image-gen checks ok");
   } finally {
     globalThis.fetch = originalFetch;

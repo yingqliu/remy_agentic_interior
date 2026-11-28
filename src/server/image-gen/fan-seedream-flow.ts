@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { FINISH_PRESET_KEYS, STRUCTURE_ATTEMPT_CAP } from "@/lib/generation-budget";
@@ -31,6 +32,9 @@ export async function runSeedreamFanFlow(input: {
   /** When set, only these schemes are run, and each gets at most this many new attempts. */
   structureBudget?: number;
   skipFinishes?: boolean;
+  /** Skip structure or finish files that are already on disk. Does not touch other schemes. */
+  onlyMissing?: boolean;
+  fileExists?: (schemeKey: string, fileBase: string) => boolean;
   judge?: QualityJudge;
   log?: (line: string) => void;
   error?: (line: string) => void;
@@ -43,6 +47,7 @@ export async function runSeedreamFanFlow(input: {
   const generate = input.generate ?? generateWithSeedream;
   const judge = input.judge ?? passthroughQualityJudge;
   const readBytes = input.readBytes ?? readPublicBytes;
+  const fileExists = input.fileExists ?? seedreamFileExists;
   const events: FlowEvent[] = [];
   if (!input.arkKey.trim()) {
     error(EMPTY_KEY);
@@ -55,15 +60,15 @@ export async function runSeedreamFanFlow(input: {
   for (const scheme of schemes) {
     const used = input.priorStructureAttempts?.[scheme.key] ?? 0;
     const budget = input.structureBudget ?? Math.max(0, STRUCTURE_ATTEMPT_CAP - used);
-    if (budget <= 0) {
-      error(`Seedream ${scheme.name} (${scheme.key}) already used ${STRUCTURE_ATTEMPT_CAP} structure attempts.`);
-      failures += 1;
-      continue;
-    }
     const structure = buildGenerationRequest(input.project, scheme);
     structure.sourcePhoto = input.sourcePhoto;
+    const structureSrc = `/uploads/fan/seedream/${scheme.key}/structure.jpg`;
     let approved: string | null = null;
-    for (let step = 1; step <= budget; step += 1) {
+    if (input.onlyMissing && fileExists(scheme.key, "structure")) {
+      approved = structureSrc;
+      log(`Seedream ${scheme.name} (${scheme.key}) structure already on disk, skipped`);
+    }
+    for (let step = 1; !approved && step <= budget; step += 1) {
       const attempt = used + step;
       log(`Seedream ${scheme.name} (${scheme.key}) structure attempt ${attempt}`);
       const result = await generate(input.arkKey, structure, {
@@ -91,11 +96,18 @@ export async function runSeedreamFanFlow(input: {
       break;
     }
     if (!approved) {
+      if (budget <= 0) {
+        error(`Seedream ${scheme.name} (${scheme.key}) already used ${STRUCTURE_ATTEMPT_CAP} structure attempts.`);
+      }
       failures += 1;
       continue;
     }
     if (input.skipFinishes) continue;
     for (const preset of presets) {
+      if (input.onlyMissing && fileExists(scheme.key, preset.key)) {
+        log(`Seedream ${scheme.name} (${scheme.key}) ${preset.key} already on disk, skipped`);
+        continue;
+      }
       const finish = finishRequest(input.project, scheme, preset, approved);
       log(`Seedream ${scheme.name} (${scheme.key}) finish ${preset.name} (${preset.key})`);
       const result = await generate(input.arkKey, finish, {
@@ -178,6 +190,11 @@ async function evaluate(input: {
   });
   if (!judged.ok) return { ok: false, reason: judged.reason ?? "quality judge rejected the image", width: cheap.width, height: cheap.height };
   return cheap;
+}
+
+function seedreamFileExists(schemeKey: string, fileBase: string): boolean {
+  if (!/^[a-z0-9-]+$/.test(schemeKey) || !/^[a-z0-9-]+$/.test(fileBase)) return false;
+  return existsSync(path.join(process.cwd(), "public", "uploads", "fan", "seedream", schemeKey, `${fileBase}.jpg`));
 }
 
 async function readPublicBytes(imageSrc: string): Promise<Buffer> {

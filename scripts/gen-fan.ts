@@ -32,8 +32,19 @@ async function main() {
   }
   const hasEnv = loadEnvFile(".env");
   if (!hasEnv) console.error("No .env file. Copy .env.ready to .env and set ARK_API_KEY.");
+  const schemeFlag = process.argv.indexOf("--scheme");
+  const schemeKey = schemeFlag >= 0 ? process.argv[schemeFlag + 1] : undefined;
+  if (schemeFlag >= 0 && (!schemeKey || schemeKey.startsWith("-"))) {
+    console.error("Missing scheme key after --scheme. Seedream was not called.");
+    process.exit(1);
+  }
   const sourcePhoto = referencePhotoPublicSrc(process.env.SEEDREAM_REFERENCE_PHOTO || DEFAULT_SEEDREAM_REFERENCE_PHOTO);
   const project = buildFanProject();
+  const schemes = schemeKey ? project.schemes.filter((scheme) => scheme.key === schemeKey) : project.schemes;
+  if (schemeKey && schemes.length === 0) {
+    console.error(`Unknown scheme “${schemeKey}”. Seedream was not called.`);
+    process.exit(1);
+  }
   const abs = path.join(process.cwd(), "public", sourcePhoto.replace(/^\/+/, ""));
   const fan = path.join(process.cwd(), "public", project.room.beforeSrc.replace(/^\/+/, ""));
   if (!existsSync(abs) || path.resolve(abs) !== path.resolve(fan)) {
@@ -44,6 +55,8 @@ async function main() {
     arkKey: process.env.ARK_API_KEY ?? "",
     project,
     sourcePhoto,
+    schemes,
+    onlyMissing: Boolean(schemeKey),
   });
   process.exit(exitCode);
 }

@@ -495,7 +495,7 @@ function WorkspaceBody(props: {
               alt={props.lightbox.alt}
               frames={props.lightbox.frames}
               frame={props.lightbox.frame}
-              badge={props.lightbox.origin === "seedream" ? t("stillSeedream") : props.lightbox.origin === "sample" ? t("stillSample") : undefined}
+              badge={props.lightbox.origin === "sample" ? t("stillSample") : undefined}
             />
             <p className="mt-2 text-xs text-white">{t("closeLightbox")}</p>
           </div>

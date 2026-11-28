@@ -84,7 +84,7 @@ export function DecorStep({
           {main ? (
             <HotspotStage
               still={main}
-              badge={main.origin === "seedream" ? t("stillSeedream") : main.origin === "sample" ? t("stillSample") : undefined}
+              badge={main.origin === "sample" ? t("stillSample") : undefined}
               spots={scheme.hotspots}
               preset={working}
               presets={presets}
@@ -188,7 +188,7 @@ export function DecorStep({
                     alt={thumb.alt}
                     frames={thumb.frames}
                     frame={thumb.frame}
-                    badge={thumb.origin === "seedream" ? t("stillSeedream") : thumb.origin === "sample" ? t("stillSample") : undefined}
+                    badge={thumb.origin === "sample" ? t("stillSample") : undefined}
                   />
                 ) : null}
                 <span className="block px-2 py-1.5">
