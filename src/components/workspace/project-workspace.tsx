@@ -440,6 +440,7 @@ function WorkspaceBody(props: {
               {props.project.schemes.map((scheme) => {
                 const used = structureAttemptCount(props.generations, scheme.key);
                 const capped = used >= STRUCTURE_ATTEMPT_CAP;
+                const schemeLabel = props.locale === "en" && scheme.nameEn ? scheme.nameEn : scheme.name;
                 return (
                   <Button
                     key={scheme.key}
@@ -447,7 +448,7 @@ function WorkspaceBody(props: {
                     disabled={props.generating}
                     onClick={() => (capped ? props.onPaywall() : props.onGenerate("regenerate", scheme.key))}
                   >
-                    {t("regenerateStructure")} · {scheme.name}
+                    {t("regenerateStructure")} · {schemeLabel} ({scheme.key})
                     {capped ? "" : ` (${used}/${STRUCTURE_ATTEMPT_CAP})`}
                   </Button>
                 );

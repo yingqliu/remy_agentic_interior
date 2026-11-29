@@ -75,9 +75,15 @@ for (const key of keys) {
 }
 
 const alcove = promptFor("alcove");
-expect(alcove.includes("stub wall is on the LEFT"), "alcove stub wall is on the left");
-expect(alcove.includes("about 10 inches thick/wide"), "alcove stub is about 10 inches");
-expect(alcove.includes("leaving exactly the 60-inch tub alcove"), "alcove leaves a 60-inch tub alcove");
+expect(alcove.includes("Selected scheme: 方形浴缸 (alcove)"), "alcove label keeps the key");
+expect(alcove.includes("square soaking tub"), "alcove is a square soaking tub");
+expect(alcove.includes("flat tub-deck platform on its right"), "alcove deck is on the right of the tub");
+expect(alcove.includes("spans the full 70-inch back wall"), "alcove spans the back wall");
+expect(alcove.includes("Do not add a short wall or a stub wall on either side"), "alcove has no stub wall");
+expect(alcove.includes("left side wall, above the tub"), "alcove shower is on the left side wall");
+expect(alcove.includes("double vanity on the right wall"), "alcove vanity stays on the right wall");
+expect(!alcove.includes("短墙嵌缸"), "alcove prompt drops the old name");
+expect(!alcove.includes("60-inch tub alcove"), "alcove is not a 60-inch alcove");
 
 const panel = promptFor("panel");
 expect(panel.includes("do not add a stub wall"), "panel has no stub wall");

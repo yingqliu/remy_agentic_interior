@@ -34,5 +34,5 @@ export function presetFinishLine(preset: DecorPreset): string {
     phrase(VANITY, colors.vanity),
     phrase(FLOOR, colors.floor),
   ].join(", ");
-  return `Finish variant ${preset.name} (${preset.key}) only. Change the finishes to ${finishes}. Do not change the structure, layout, windows, openings, ceiling, or camera viewpoint. The only window stays high on the RIGHT side of the 70-inch back wall, in the same position as the source photograph and as 短墙嵌缸. Do not add or move windows.`;
+  return `Finish variant ${preset.name} (${preset.key}) only. Change the finishes to ${finishes}. Do not change the structure, layout, windows, openings, ceiling, or camera viewpoint. The only window stays high on the RIGHT side of the 70-inch back wall, in the same position as the source photograph and as 方形浴缸. Do not add or move windows.`;
 }

@@ -47,13 +47,13 @@ To use Postgres, change the datasource provider, point `DATABASE_URL` at the ser
 
 ## Seeded demo
 
-`prisma/fan-data.ts` rebuilds the 樊家卫生间 comparison: existing photo, four layouts (方案一, 方案一变体, 短墙嵌缸, 缸沿平台), three decor presets, and the 16-color grid on 短墙嵌缸. The 20 JPEGs are in `public/seed/fan/`. Some filenames are leftovers from earlier rounds; the seed map, not the filename, decides which still is which.
+`prisma/fan-data.ts` rebuilds the 樊家卫生间 comparison: existing photo, four layouts (方案一, 方案一变体, 方形浴缸, 缸沿平台), three decor presets, and the 16-color grid on 方形浴缸. The 20 JPEGs are in `public/seed/fan/`. Some filenames are leftovers from earlier rounds; the seed map, not the filename, decides which still is which.
 
 Flow in the app:
 
 0. Existing condition: before photo, simple plan, dimensions.
-1. Structure. Each scheme has its own 挡水 and, where it applies, 入口. 短墙嵌缸 and 缸沿平台 have no floor entry, because you stand in the tub.
-2. Decor. Large image, three presets, color pickers. The full 16-way grid is only on 短墙嵌缸. Other layouts keep the preset still and say so.
+1. Structure. Each scheme has its own 挡水 and, where it applies, 入口. 方形浴缸 and 缸沿平台 have no floor entry, because you stand in the tub.
+2. Decor. Large image, three presets, color pickers. The full 16-way grid is only on 方形浴缸. Other layouts keep the preset still and say so.
 3. Summary of commits, plus a concept still when one exists.
 
 Cost (`$`–`$$$$$`) and timeline show on the preset and on a hotspot only when that impact is flagged significant. Layout comparison still has 成本 and 工期 notes, because those differences are the point of the step.
@@ -75,7 +75,7 @@ Provider choice: `IMAGE_PROVIDER=seedream` uses Seedream when `ARK_API_KEY` is s
 cp .env.ready .env
 ```
 
-`ARK_API_KEY` and `GEMINI_API_KEY` are the only empty values. `npm run gen:fan` runs Seedream only. For each of 方案一, 方案一变体, 短墙嵌缸, and 缸沿平台 it draws a structure image, retries once when that image is poor, then draws mist, wood, and ink from the approved structure. Files are `public/uploads/fan/seedream/<scheme>/structure.jpg` and `<scheme>/mist.jpg`, `wood.jpg`, and `ink.jpg`. A full run makes at most 20 Seedream calls. An empty `ARK_API_KEY` exits before any request. Passing `--provider gemini` exits without calling Gemini. The studio shows an upgrade placeholder for further customization.
+`ARK_API_KEY` and `GEMINI_API_KEY` are the only empty values. `npm run gen:fan` runs Seedream only. For each of 方案一, 方案一变体, 方形浴缸, and 缸沿平台 it draws a structure image, retries once when that image is poor, then draws mist, wood, and ink from the approved structure. Files are `public/uploads/fan/seedream/<scheme>/structure.jpg` and `<scheme>/mist.jpg`, `wood.jpg`, and `ink.jpg`. A full run makes at most 20 Seedream calls. An empty `ARK_API_KEY` exits before any request. Passing `--provider gemini` exits without calling Gemini. The studio shows an upgrade placeholder for further customization.
 
 Every prompt, including the stub's, includes hard constraints: do not invent openings that are not in the source photo or the written requirements; do not move, add, or resize windows; do not add structure the selected scheme does not call for; do not move fixtures to improve the picture. Structural locks (sliding doors, sliding windows, hallway door openings, kitchen door openings, ceiling height, and camera viewpoint) apply only when that element is already in the source photo, and the prompt must not tell the model to add one that is absent. A television is not preset: it may be added only on a dry wall with an unobstructed sightline, never on or instead of a window. Anything the requirements and the selected scheme do not explicitly ask to change stays as built. Project-level constraints are stored on the project. Scheme-level constraints are stored on the scheme and included when the request names that scheme (`POST /api/projects/{slug}/generate?scheme={key}`).
 

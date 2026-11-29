@@ -252,13 +252,19 @@ function wetRows(): CompareRow[] {
 
 function alcoveRows(): CompareRow[] {
   return [
-    text("结构注意事项", "后墙与隔墙情况待确认；管线预计在左墙花洒与右墙台盆"),
-    text("Permit 要点", "在原湿区改成浴缸淋浴，落水和防水仍可能要 plumbing / building permit；花洒多半还在原左墙，或只需调整高度。不新开窗，只用现状后窗，位置和尺寸保持原样；窗在湿区上方，要确认是否钢化。需与市府确认"),
+    text(
+      "结构注意事项",
+      "后墙与隔墙情况待确认；管线预计在左墙花洒与右墙台盆。方形泡缸和右侧平齐的缸台连成一个整体，左右贴满 70 英寸后墙，两侧都不加短墙。花洒在左侧墙、缸的上方。右墙保留双台。后墙右侧高处的那一扇窗不动。",
+    ),
+    text(
+      "Permit 要点",
+      "方形泡缸与右侧缸台做成一体嵌装，落水和防水通常要 plumbing / building permit。花洒在左侧墙、缸的上方。不新开窗，只用现状后窗，位置和尺寸保持原样；窗在湿区上方，要确认是否钢化。需与市府确认",
+    ),
     alts("成本", [
-      { when: { splash: "glass" }, text: "$$–$$$（工作主要在原淋浴湿区内改成常规缸淋浴，台盆不动；改固定玻璃会略增放样费用，三案中往往仍相对更省）" },
-      { when: { splash: "curtain" }, text: "$$–$$$（工作主要在原淋浴湿区内改成常规缸淋浴，台盆不动；浴帘更省；三案中往往相对更省）" },
+      { when: { splash: "glass" }, text: "$$–$$$（方形泡缸与右侧缸台做成贴满后墙的一体嵌装，右墙双台保留；改固定玻璃会略增放样费用）" },
+      { when: { splash: "curtain" }, text: "$$–$$$（方形泡缸与右侧缸台做成贴满后墙的一体嵌装，右墙双台保留；浴帘更省）" },
     ]),
-    text("工期", "三案中相对较短"),
+    text("工期", "中等（方形泡缸与缸台一体嵌装，并重做防水贴砖）"),
   ];
 }
 
@@ -285,13 +291,13 @@ const FAN_STRUCTURE_FACTS = [
 
 /**
  * Stated in every scheme prompt, including finishes. Does not move the window
- * or change the 短墙嵌缸 stub-wall layout.
+ * or change the 方形浴缸 layout.
  */
 const FIXED_WINDOW =
-  "Fixed window: the only window stays high on the RIGHT side of the 70-inch back wall, in the same position as the source photograph and as 短墙嵌缸. Never move, resize, cover, block, or replace it. Do not add a window, door, skylight, or any other opening.";
+  "Fixed window: the only window stays high on the RIGHT side of the 70-inch back wall, in the same position as the source photograph and as 方形浴缸. Never move, resize, cover, block, or replace it. Do not add a window, door, skylight, or any other opening.";
 
 const TIGHT_ROOM =
-  "Tight real bathroom, dimensions in inches: the wall the camera faces is 70 inches wide. Do not invent extra floor area, a wider room, or a pulled-back showroom. Use a normal camera, not an exaggerated wide-angle lens. Match the tight sense of space of 短墙嵌缸.";
+  "Tight real bathroom, dimensions in inches: the wall the camera faces is 70 inches wide. Do not invent extra floor area, a wider room, or a pulled-back showroom. Use a normal camera, not an exaggerated wide-angle lens. Match the tight sense of space of 方形浴缸.";
 
 /**
  * Layout facts for one scheme. These are hard constraints only when that
@@ -304,13 +310,13 @@ const SCHEME_GENERATION_CONSTRAINTS: Record<string, string[]> = {
     FIXED_WINDOW,
   ],
   wetroom: [
-    "方案一变体: the back wall is 70 inches wide and the tub is a standard 60 inches, so a 10-inch leftover section sits on the LEFT of that wall. The window is on the right, in the same position as 方案一 and 短墙嵌缸. Do not add a stub wall or a tub-rim ledge. Freestanding tub, shower on the right portion of the back wall without covering the window, vanity about 48 inches wide by 20 inches deep on the right. The tub may turn perpendicular or diagonal if that fits the 70-inch wall.",
+    "方案一变体: the back wall is 70 inches wide and the tub is a standard 60 inches, so a 10-inch leftover section sits on the LEFT of that wall. The window is on the right, in the same position as 方案一 and 方形浴缸. Do not add a stub wall or a tub-rim ledge. Freestanding tub, shower on the right portion of the back wall without covering the window, vanity about 48 inches wide by 20 inches deep on the right. The tub may turn perpendicular or diagonal if that fits the 70-inch wall.",
     TIGHT_ROOM,
     FIXED_WINDOW,
   ],
   alcove: [
-    "短墙嵌缸: the stub wall is on the LEFT. It is about 10 inches thick/wide, taken out of the 70-inch back wall, leaving exactly the 60-inch tub alcove. Place a standard 60-inch tub in that alcove.",
-    "The shower head is on the left end wall of the tub, and the person stands in the tub to shower. Keep the 54-inch double vanity on the right wall. Do not move the window.",
+    "方形浴缸: a square soaking tub plus a flat tub-deck platform on its right, built as one unit that spans the full 70-inch back wall, wall to wall. Do not add a short wall or a stub wall on either side. Do not replace this tub with a standard 60-inch tub.",
+    "The shower head is on the left side wall, above the tub. Keep the double vanity on the right wall. The one existing window stays high on the right of the back wall, unchanged.",
     FIXED_WINDOW,
   ],
   panel: [
@@ -466,10 +472,10 @@ const schemes: SchemeDTO[] = [
   },
   {
     key: "alcove",
-    name: "短墙嵌缸",
-    nameEn: "Short-wall alcove",
+    name: "方形浴缸",
+    nameEn: "Square tub",
     sortOrder: 2,
-    imageAlt: "短墙嵌缸：加一段短墙做成正好 60 英寸嵌缸，花洒在浴缸左侧端墙，淋浴时站在浴缸里。右墙 54 英寸双台。只用现状后窗。",
+    imageAlt: "方形浴缸：方形泡缸和右侧平齐的缸台连成一个整体，贴满后墙，两侧没有短墙。花洒在左侧墙、缸的上方。右墙双台。窗仍在后墙右侧高处。",
     decorMode: "colorGrid",
     decorCaveat: "配色示意图按固定玻璃；浴帘组合未另出图",
     decorGrid: {
@@ -489,9 +495,9 @@ const schemes: SchemeDTO[] = [
         y: 14,
         category: "shower",
         swatches: "fixture",
-        titles: { mist: "镍色花洒（浴缸端墙）", wood: "黑色花洒（浴缸端墙）", ink: "黄铜花洒（浴缸端墙）" },
-        idea: "花洒和阀在浴缸左侧端墙，淋浴时站在浴缸里。阀位大致沿用原淋浴左墙，高度可能要重装。",
-        structure: "阀位仍在原淋浴左墙附近，通常不必大改管线，但高度或要按浴缸淋浴调整。",
+        titles: { mist: "镍色花洒（左侧墙）", wood: "黑色花洒（左侧墙）", ink: "黄铜花洒（左侧墙）" },
+        idea: "花洒在左侧墙、方形泡缸的上方。阀位大致沿用原淋浴左墙，高度按缸上方调整。",
+        structure: "阀位仍在左侧墙，通常不必大改管线，高度按缸上方的花洒调整。",
         permit: "若只在原墙调整花洒高度，工程量较小；仍需与市府确认。",
         costBand: "$",
         timelineBand: "较快",
@@ -502,10 +508,10 @@ const schemes: SchemeDTO[] = [
         x: 48,
         y: 68,
         category: "tub",
-        title: "贴墙嵌入式浴缸",
-        idea: "常规贴墙浴缸，给 3 岁的儿子洗澡最稳妥；淋浴时要站在浴缸里，注意防滑和看护。",
-        structure: "缸体嵌在原淋浴房位置，贴后墙；落水仍在原湿区内。",
-        permit: "在原湿区改浴缸，落水和防水通常要 plumbing / building permit，需与市府确认。",
+        title: "方形泡缸",
+        idea: "方形泡缸和右侧平齐的缸台连成一个整体，贴满后墙，两侧不加短墙。给 3 岁的儿子洗澡，也可以泡。",
+        structure: "缸和右侧缸台是一个嵌装整体，左右贴满 70 英寸后墙；落水在湿区内。",
+        permit: "一体嵌装的落水和防水通常要 plumbing / building permit，需与市府确认。",
         costBand: "$$",
         timelineBand: "较慢",
         significant: true,
@@ -633,8 +639,8 @@ export function buildFanProject(): ProjectDTO {
     ],
     principles: [
       { label: "怎么比", value: "先看现状和尺寸，再单独定淋浴加浴缸怎么摆（结构图不含新装饰，机位与现状照相同），最后看装饰。换结构时装饰选择会保留。" },
-      { label: "几种结构", value: "方案一：贴砖淋浴在后墙左侧，固定玻璃把洗手台区隔开，独立浴缸在右侧，台盆为约 48 英寸×20 英寸双台。方案一变体：浴缸改到左侧贴墙，右侧仍是约 48 英寸双台，并加墙面嵌入式大电视（主要加项）。短墙嵌缸：加一段短墙做成正好 60 英寸嵌缸淋浴，右墙 54 英寸双台保留。缸沿平台：不加短墙，也不砌墙；60 英寸缸贴后墙，右侧用约 10 英寸宽、与缸沿齐平的平台（不是墙）填满 70 英寸，右墙 54 英寸双台保留。" },
-      { label: "共同约束", value: "都不新开窗，只用现状后窗，位置和尺寸保持原样。都保留主要墙体和天花。方案一和方案一变体会拆现有玻璃门和预制盘，并把双台缩短为约 48 英寸×20 英寸双台；「短墙嵌缸」和「缸沿平台」都保留右墙长双台，人站在 60 英寸缸里淋浴。" },
+      { label: "几种结构", value: "方案一：贴砖淋浴在后墙左侧，固定玻璃把洗手台区隔开，独立浴缸在右侧，台盆为约 48 英寸×20 英寸双台。方案一变体：浴缸改到左侧贴墙，右侧仍是约 48 英寸双台，并加墙面嵌入式大电视（主要加项）。方形浴缸：方形泡缸和右侧平齐的缸台连成一个整体，贴满 70 英寸后墙，两侧不加短墙；花洒在左侧墙、缸的上方；右墙双台保留；窗仍在后墙右侧高处。缸沿平台：不加短墙，也不砌墙；60 英寸缸贴后墙，右侧用约 10 英寸宽、与缸沿齐平的平台（不是墙）填满 70 英寸，右墙 54 英寸双台保留。" },
+      { label: "共同约束", value: "都不新开窗，只用现状后窗，位置和尺寸保持原样。都保留主要墙体和天花。方案一和方案一变体会拆现有玻璃门和预制盘，并把双台缩短为约 48 英寸×20 英寸双台；「方形浴缸」保留右墙长双台，方形泡缸与右侧缸台连成一体贴满后墙；「缸沿平台」保留右墙长双台，人站在 60 英寸缸里淋浴。" },
     ],
     openItems: [
       "确认项目所在城市：Alameda County 各市的 building / plumbing permit 规则不同，以该市规定为准，需与市府确认",
@@ -743,7 +749,7 @@ export function buildFanProject(): ProjectDTO {
           byPreset: { mist: "较短", wood: "中等", ink: "较长" },
         },
       ],
-      limitedNote: "完整配色组合仅在短墙嵌缸方案演示",
+      limitedNote: "完整配色组合仅在方形浴缸方案演示",
     },
     generations: [],
   };
