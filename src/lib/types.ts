@@ -185,6 +185,16 @@ export type RoomDTO = {
   dimensions: DimensionField[];
 };
 
+/** A rectangle on the reference photo. x, y, w, h are 0–1 from the top-left. */
+export type LockedElement = {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+
 export type GenerationDTO = {
   id: string;
   provider: string;
@@ -219,6 +229,7 @@ export type ProjectDTO = {
   principles: Fact[];
   openItems: string[];
   generationConstraints: string[];
+  lockedElements: LockedElement[];
   room: RoomDTO;
   schemes: SchemeDTO[];
   decor: DecorDTO;

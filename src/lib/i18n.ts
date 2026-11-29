@@ -140,6 +140,15 @@ export const zh = {
   howToLookBody: "点击图可放大。挡水、入口在各方案上单独调整。若某组合暂无专图，会显示最接近的图并注明。",
   compareFactors: "各方案对比",
   compareClose: "关闭",
+  locksTitle: "锁定元素",
+  locksLead: "在现状照片上拖出矩形，给每一框写名称，例如窗或墙。生成时只把位置写进提示词，不会把框画进图里。",
+  locksDraw: "按住拖动，画出一个矩形。",
+  locksLabel: "名称",
+  locksRemove: "删除",
+  locksEmpty: "还没有锁定。在照片上拖出第一框。",
+  locksSaving: "正在保存…",
+  locksSaved: "已保存",
+  locksError: "没能保存",
 } as const;
 
 export type MessageKey = keyof typeof zh;
@@ -286,6 +295,15 @@ export const en: Record<MessageKey, string> = {
   howToLookBody: "Click a still to enlarge. Splash and entry are per scheme. If a mix has no dedicated still, the closest one is shown and labeled.",
   compareFactors: "Compare across schemes",
   compareClose: "Close",
+  locksTitle: "Locked elements",
+  locksLead: "Drag rectangles on the reference photo and name each one, for example window or walls. Generation writes the boxes into the prompt as text and does not paint them onto the image.",
+  locksDraw: "Press and drag to draw a rectangle.",
+  locksLabel: "Label",
+  locksRemove: "Remove",
+  locksEmpty: "Nothing is locked yet. Drag on the photo to add the first box.",
+  locksSaving: "Saving…",
+  locksSaved: "Saved",
+  locksError: "Could not save",
 };
 
 export type Locale = "zh" | "en";

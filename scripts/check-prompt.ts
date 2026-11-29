@@ -1,5 +1,7 @@
 import { buildFanProject } from "../prisma/fan-data";
+import { lockedElementsBlock } from "../src/lib/locked-elements";
 import {
+  BASE_EDIT_INSTRUCTION,
   STRUCTURAL_LOCKS,
   UNIVERSAL_CONSTRAINTS,
   buildGenerationRequest,
@@ -50,8 +52,19 @@ for (const line of [
 }
 
 const keys = ["open", "wetroom", "alcove", "panel"] as const;
+const lockedBlock = lockedElementsBlock(project.lockedElements);
+expect(lockedBlock, "fan project has a locked-elements block");
+expect(project.lockedElements.some((lock) => lock.label === "窗 / window"), "fan locks the window");
+expect(project.lockedElements.some((lock) => lock.label === "墙 / walls"), "fan locks the walls");
 for (const key of keys) {
   const prompt = promptFor(key);
+  expect(prompt.startsWith(BASE_EDIT_INSTRUCTION), `${key} starts with the edit-the-photo rule`);
+  const lockedAt = prompt.indexOf("LOCKED ELEMENTS:");
+  const schemeAt = prompt.indexOf("Selected scheme:");
+  expect(lockedAt > 0 && lockedAt < schemeAt, `${key} lists locked elements above the scheme`);
+  expect(prompt.includes(lockedBlock!), `${key} includes the shared lock block`);
+  expect(prompt.includes("must not move, resize, or change shape"), `${key} locks shape`);
+  expect(prompt.includes("override any scheme instruction"), `${key} locks override the scheme`);
   expect(prompt.includes("Hard constraints:"), `${key} has a hard-constraint section`);
   expect(prompt.includes(`Selected scheme:`), `${key} names the selected scheme`);
   expect(prompt.includes(scheme(key).name), `${key} names ${scheme(key).name}`);

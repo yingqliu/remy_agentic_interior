@@ -1,5 +1,8 @@
+import { BASE_EDIT_INSTRUCTION, lockedElementsBlock } from "@/lib/locked-elements";
 import type { ProjectDTO, SchemeDTO } from "@/lib/types";
 import type { GenerateRequest } from "./types";
+
+export { BASE_EDIT_INSTRUCTION, lockedElementsBlock };
 
 /**
  * Elements that stay locked to the source photograph when that photograph
@@ -37,7 +40,10 @@ export function constraintsFor(project: ProjectDTO, scheme?: SchemeDTO | null): 
 
 export function buildGenerationRequest(project: ProjectDTO, scheme?: SchemeDTO | null): GenerateRequest {
   const constraints = constraintsFor(project, scheme);
+  const locked = lockedElementsBlock(project.lockedElements ?? []);
   const lines = [
+    BASE_EDIT_INSTRUCTION,
+    ...(locked ? [locked] : []),
     `Remodel visualization for “${project.title}”.`,
     `Room: ${project.room.name} (${project.room.kind}).`,
     ...(scheme ? [`Selected scheme: ${scheme.name} (${scheme.key}).`] : []),

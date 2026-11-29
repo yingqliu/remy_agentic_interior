@@ -20,6 +20,8 @@ import type {
   SchemeDTO,
   SelectionState,
 } from "@/lib/types";
+import { normalizeLockedElements, readLockedElements } from "@/lib/locked-elements";
+import type { LockedElement } from "@/lib/types";
 import { defaultSelection } from "@/lib/selection";
 import { selectionSchema } from "@/lib/selection-schema";
 import { prisma } from "./db";
@@ -145,6 +147,7 @@ function toProject(record: ProjectRecord): ProjectDTO | null {
     principles: asArray(record.principles, asFact),
     openItems: asArray(record.openItems, asString),
     generationConstraints: asArray(record.generationConstraints, asString),
+    lockedElements: readLockedElements(record.lockedElements),
     room,
     schemes,
     decor: {
@@ -188,6 +191,15 @@ export async function getProjectBySlug(slug: string): Promise<ProjectView | null
 export async function getProjectByToken(token: string): Promise<ProjectView | null> {
   const record = await prisma.project.findUnique({ where: { shareToken: token }, include: projectInclude });
   return record ? withSelection(record) : null;
+}
+
+export async function saveLockedElements(slug: string, locks: LockedElement[]): Promise<LockedElement[] | null> {
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
+  if (!project) return null;
+  const saved = normalizeLockedElements(locks);
+  if (!saved) return null;
+  await prisma.project.update({ where: { id: project.id }, data: { lockedElements: saved } });
+  return saved;
 }
 
 export async function saveSelection(token: string, state: SelectionState): Promise<{ updatedAt: string } | null> {
@@ -275,6 +287,7 @@ export async function createProject(input: CreateProjectInput): Promise<{ slug: 
         "不得为了构图移动已有洁具。位置以选定方案为准。",
         "不得添加方案里没有的墙体、夹层或室外景色。",
       ],
+      lockedElements: [],
       rooms: {
         create: {
           kind,

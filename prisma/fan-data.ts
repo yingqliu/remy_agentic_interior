@@ -3,6 +3,7 @@ import type {
   DecorPreset,
   DimensionField,
   HotspotDTO,
+  LockedElement,
   OptionDTO,
   OptionGroupDTO,
   PlanDTO,
@@ -610,6 +611,12 @@ const schemes: SchemeDTO[] = [
   },
 ];
 
+/** Window: top of the right half of the back wall. Walls: the room shell above the floor. */
+export const FAN_LOCKED_ELEMENTS: LockedElement[] = [
+  { id: "fan-window", label: "窗 / window", x: 0.48, y: 0, w: 0.26, h: 0.16 },
+  { id: "fan-walls", label: "墙 / walls", x: 0, y: 0, w: 1, h: 0.84 },
+];
+
 export const FAN_SLUG = "fan-bathroom";
 export const FAN_SHARE = "fan-jie-bath";
 
@@ -651,6 +658,7 @@ export function buildFanProject(): ProjectDTO {
       "不新开窗，只用现状后窗，位置和尺寸保持原样。现状后窗是否钢化、是否涉及采光或逃生要求，需与市府确认",
       "若房屋属 HOA 小区，还要问协会对改管、改湿区和施工时段的规定",
     ],
+    lockedElements: FAN_LOCKED_ELEMENTS,
     generationConstraints: [
       "不新开窗，不新开门，不加天窗。不得添加现状照片或需求里没有的洞口。",
       "不得为了构图移动花洒、浴缸、台盆或窗。位置以选定的结构方案为准。",

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui";
 import { DecorStep } from "./decor-step";
 import { ExistingStep } from "./existing-step";
 import { FrameImage } from "./frame-image";
+import { LockEditor } from "./lock-editor";
 import { LocaleProvider, useT } from "./locale";
 import { OpenItems, Principles, SummaryStep } from "./summary-step";
 import { StructureStep } from "./structure-step";
@@ -427,7 +428,13 @@ function WorkspaceBody(props: {
         <OpenItems items={project.openItems} />
         {mode === "designer" ? (
           <section className="rounded-lg border border-line bg-paper p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <LockEditor
+              slug={props.project.slug}
+              photoSrc={props.project.room.beforeSrc}
+              photoAlt={props.project.room.beforeAlt}
+              initial={props.project.lockedElements}
+            />
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-medium">{t("generations")}</h2>
                 <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">{t("generateHelp")}</p>

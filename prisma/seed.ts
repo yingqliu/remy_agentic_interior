@@ -73,6 +73,7 @@ async function main() {
       principles: project.principles,
       openItems: project.openItems,
       generationConstraints: project.generationConstraints,
+      lockedElements: project.lockedElements,
       rooms: {
         create: {
           kind: project.room.kind,
