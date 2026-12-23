@@ -20,6 +20,8 @@ import type {
   SchemeDTO,
   SelectionState,
 } from "@/lib/types";
+import { normalizeLockedElements, readLockedElements } from "@/lib/locked-elements";
+import type { LockedElement } from "@/lib/types";
 import { defaultSelection } from "@/lib/selection";
 import { selectionSchema } from "@/lib/selection-schema";
 import { prisma } from "./db";
@@ -102,6 +104,7 @@ function toProject(record: ProjectRecord): ProjectDTO | null {
     plan: (scheme.plan as PlanDTO | null) ?? null,
     hotspots: (scheme.hotspots as HotspotDTO[]) ?? [],
     compareRows: (scheme.compareRows as CompareRow[]) ?? [],
+    generationConstraints: asArray(scheme.generationConstraints, asString),
     optionGroups: scheme.optionGroups.map((group) => ({
       key: group.key,
       label: group.label,
@@ -130,18 +133,7 @@ function toProject(record: ProjectRecord): ProjectDTO | null {
       note: render.note,
     })),
   }));
-  const generations: GenerationDTO[] = record.generations.map((row) => {
-    const result = (row.result ?? {}) as { message?: string; imageSrc?: string | null };
-    return {
-      id: row.id,
-      provider: row.provider,
-      status: row.status,
-      prompt: row.prompt,
-      message: result.message ?? null,
-      imageSrc: result.imageSrc ?? null,
-      createdAt: row.createdAt.toISOString(),
-    };
-  });
+  const generations: GenerationDTO[] = record.generations.map((row) => generationFromRow(row));
   const base: ProjectDTO = {
     id: record.id,
     slug: record.slug,
@@ -155,6 +147,7 @@ function toProject(record: ProjectRecord): ProjectDTO | null {
     principles: asArray(record.principles, asFact),
     openItems: asArray(record.openItems, asString),
     generationConstraints: asArray(record.generationConstraints, asString),
+    lockedElements: readLockedElements(record.lockedElements),
     room,
     schemes,
     decor: {
@@ -198,6 +191,15 @@ export async function getProjectBySlug(slug: string): Promise<ProjectView | null
 export async function getProjectByToken(token: string): Promise<ProjectView | null> {
   const record = await prisma.project.findUnique({ where: { shareToken: token }, include: projectInclude });
   return record ? withSelection(record) : null;
+}
+
+export async function saveLockedElements(slug: string, locks: LockedElement[]): Promise<LockedElement[] | null> {
+  const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
+  if (!project) return null;
+  const saved = normalizeLockedElements(locks);
+  if (!saved) return null;
+  await prisma.project.update({ where: { id: project.id }, data: { lockedElements: saved } });
+  return saved;
 }
 
 export async function saveSelection(token: string, state: SelectionState): Promise<{ updatedAt: string } | null> {
@@ -285,6 +287,7 @@ export async function createProject(input: CreateProjectInput): Promise<{ slug: 
         "不得为了构图移动已有洁具。位置以选定方案为准。",
         "不得添加方案里没有的墙体、夹层或室外景色。",
       ],
+      lockedElements: [],
       rooms: {
         create: {
           kind,
@@ -321,7 +324,21 @@ function uniqueSlug(title: string): string {
   return `${stem}-${randomBytes(3).toString("hex")}`;
 }
 
-export async function recordGeneration(slug: string, result: { provider: string; status: string; prompt: string; message: string; imageSrc: string | null }) {
+export async function recordGeneration(
+  slug: string,
+  result: {
+    provider: string;
+    status: string;
+    prompt: string;
+    message: string;
+    imageSrc: string | null;
+    stage?: string;
+    schemeKey?: string;
+    presetKey?: string;
+    attempt?: number;
+    accepted?: boolean;
+  },
+) {
   const project = await prisma.project.findUnique({ where: { slug }, select: { id: true } });
   if (!project) return null;
   return prisma.generation.create({
@@ -330,9 +347,43 @@ export async function recordGeneration(slug: string, result: { provider: string;
       provider: result.provider,
       status: result.status,
       prompt: result.prompt,
-      result: { message: result.message, imageSrc: result.imageSrc },
+      result: {
+        message: result.message,
+        imageSrc: result.imageSrc,
+        stage: result.stage ?? null,
+        schemeKey: result.schemeKey ?? null,
+        presetKey: result.presetKey ?? null,
+        attempt: result.attempt ?? null,
+        accepted: result.accepted ?? null,
+      },
     },
   });
+}
+
+export function generationFromRow(row: { id: string; provider: string; status: string; prompt: string; result: Prisma.JsonValue | null; createdAt: Date }): GenerationDTO {
+  const result = (row.result ?? {}) as {
+    message?: string;
+    imageSrc?: string | null;
+    stage?: string | null;
+    schemeKey?: string | null;
+    presetKey?: string | null;
+    attempt?: number | null;
+    accepted?: boolean | null;
+  };
+  return {
+    id: row.id,
+    provider: row.provider,
+    status: row.status,
+    prompt: row.prompt,
+    message: result.message ?? null,
+    imageSrc: result.imageSrc ?? null,
+    createdAt: row.createdAt.toISOString(),
+    stage: result.stage ?? null,
+    schemeKey: result.schemeKey ?? null,
+    presetKey: result.presetKey ?? null,
+    attempt: result.attempt ?? null,
+    accepted: result.accepted ?? null,
+  };
 }
 
 export function isDatabaseError(error: unknown): boolean {
